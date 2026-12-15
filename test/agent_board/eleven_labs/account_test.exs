@@ -35,13 +35,13 @@ defmodule AgentBoard.ElevenLabs.AccountTest do
     :ok
   end
 
-  defp subscription(used, limit) do
+  defp subscription(used, limit, reset_at \\ 1_796_521_373) do
     Req.Test.stub(@stub, fn conn ->
       Req.Test.json(conn, %{
         "tier" => "free",
         "character_count" => used,
         "character_limit" => limit,
-        "next_character_count_reset_unix" => 1_796_521_373
+        "next_character_count_reset_unix" => reset_at
       })
     end)
   end
@@ -78,11 +78,14 @@ defmodule AgentBoard.ElevenLabs.AccountTest do
 
     assert Account.spent?(~U[2026-11-11 12:00:00Z])
     refute Account.spent?(~U[2026-12-06 02:00:00Z])
-    refute VoiceSpeech.elevenlabs?(voice, :call)
 
     assert Costs.account(Account.snapshot(), ~U[2026-11-11 12:00:00Z], 180) ==
              "plan spent until 5 Dec; replies stay written"
 
+    # These consumers read the system clock, unlike the dated display assertions.
+    subscription(10_000, 10_000, System.system_time(:second) + 86_400)
+    :ok = Account.refresh()
+    refute VoiceSpeech.elevenlabs?(voice, :call)
     assert [%{key: "elevenlabs", section: "costs"}] = Inbox.providers()
   end
 
