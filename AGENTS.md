@@ -24,6 +24,18 @@ The board for the agent's work, in Elixir. Read this before changing code.
   `motion-design` workflow: motion explains a state change, never gates an
   action and never replays on a broadcast.
 
+## Dependency audit warnings
+
+`mix gate` runs `mix hex.audit` in separate processes. Read the output even when
+the gate passes. A warning alone does not block unrelated work. Run the
+original Mix command directly for a strict result. If the audit could not
+complete, report it as incomplete and retry when possible.
+
+Agents may patch existing dependencies within the current constraints in a
+focused change. Review the lockfile diff and rerun the audit and affected
+checks. Otherwise report the package, locked version, risk and recommended
+fix (or lack of one) in the PR or handoff. Flag urgent findings promptly.
+
 ## Working alongside another agent
 
 Two agents write to `main` here. **Never `git add -A`** -- it sweeps the other

@@ -111,7 +111,7 @@ defmodule AgentBoard.MixProject do
       ],
       gate: [
         "deps.unlock --check-unused",
-        "hex.audit",
+        "cmd sh scripts/audit-deps",
         "agent_kit.check",
         "compile --warnings-as-errors",
         "format --check-formatted",

@@ -12,7 +12,7 @@ defmodule AgentBoard.PipelineContractTest do
   test "the local backend gate is check-only" do
     assert aliases()[:gate] == [
              "deps.unlock --check-unused",
-             "hex.audit",
+             "cmd sh scripts/audit-deps",
              "agent_kit.check",
              "compile --warnings-as-errors",
              "format --check-formatted",
@@ -76,6 +76,26 @@ defmodule AgentBoard.PipelineContractTest do
       content = File.read!(path)
       assert content =~ "mix agent_kit.check"
       refute content =~ "validar_biblioteca.py"
+    end
+  end
+
+  test "audit findings stay visible without stopping the pipeline" do
+    for code <- [0, 1] do
+      script = ~S"""
+      mix() { echo "report $1"; return "$status"; }
+      . ./scripts/audit-deps
+      """
+
+      {output, 0} =
+        System.cmd("sh", ["-c", script],
+          env: [{"status", to_string(code)}],
+          stderr_to_stdout: true
+        )
+
+      for task <- ~w(hex.audit) do
+        assert output =~ "report #{task}"
+        assert output =~ "warning: mix #{task}" == (code != 0)
+      end
     end
   end
 end
