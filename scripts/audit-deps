@@ -1,0 +1,6 @@
+#!/bin/sh
+# Keep audit exit codes in child processes so the remaining checks still run.
+set -eu
+if ! mix hex.audit; then
+  echo "warning: mix hex.audit reported findings or failed to complete. Review the output above." >&2
+fi

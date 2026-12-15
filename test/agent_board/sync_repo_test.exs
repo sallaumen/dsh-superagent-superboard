@@ -595,7 +595,9 @@ defmodule AgentBoard.SyncRepoTest do
     refute "issues_unavailable" in kinds
   end
 
-  test "a merged pull still gets its rollups", %{repo: repo} do
+  test "a recently merged pull still gets its rollups", %{repo: repo} do
+    merged_at = DateTime.to_iso8601(DateTime.utc_now(:second))
+
     stub_github(fn conn ->
       case conn.request_path do
         "/repos/example/atlas-relay/pulls" ->
@@ -604,10 +606,10 @@ defmodule AgentBoard.SyncRepoTest do
               "number" => 9,
               "title" => "Merged PR",
               "state" => "closed",
-              "merged_at" => "2026-11-04T00:00:00Z",
+              "merged_at" => merged_at,
               "html_url" => "https://github.com/x/y/pull/9",
               "user" => %{"login" => "example"},
-              "created_at" => "2026-11-04T00:00:00Z",
+              "created_at" => merged_at,
               "head" => %{"sha" => "abc"}
             }
           ])
