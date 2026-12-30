@@ -153,7 +153,7 @@ defmodule AgentBoardWeb.BoardComponents.DailySummary do
   defp label(line), do: Map.get(@labels, line["executor"], line["executor"])
 
   defp spend_text(%{"status" => "measured", "currency" => "quota"} = line) do
-    gettext("%{percent}% of weekly quota", percent: percent(line["percent"]))
+    gettext("%{percent}% of weekly quota", percent: round(line["percent"]))
   end
 
   defp spend_text(%{"status" => "measured", "micros" => micros} = line) when is_integer(micros) do
@@ -175,13 +175,8 @@ defmodule AgentBoardWeb.BoardComponents.DailySummary do
 
   defp list_mark(_line, amount), do: amount
 
-  defp percent(value) when is_float(value),
-    do: value |> :erlang.float_to_binary(decimals: 0) |> String.replace(".", ",")
-
-  defp percent(value), do: to_string(value)
-
   defp spend_title(%{"status" => "measured", "currency" => "quota"} = line) do
-    gettext("ChatGPT plan weekly quota: %{percent}% used.", percent: percent(line["percent"])) <>
+    gettext("ChatGPT plan weekly quota: %{percent}% used.", percent: round(line["percent"])) <>
       if(line["resets_at"],
         do: gettext(" Resets at %{time}.", time: line["resets_at"]),
         else: gettext(" No reset time in the reading.")

@@ -78,4 +78,8 @@ const english = {
 }
 
 export const isPortuguese = () => document.documentElement.lang === "pt-BR"
+export const decimal = (value, places) => {
+  const text = value.toFixed(places)
+  return isPortuguese() ? text.replace(".", ",") : text
+}
 export const localize = value => isPortuguese() || typeof value !== "string" ? value : english[value] || value

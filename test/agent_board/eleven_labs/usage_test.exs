@@ -109,10 +109,12 @@ defmodule AgentBoard.ElevenLabs.UsageTest do
     assert Usage.cap() == 20_000
   end
 
-  test "numbers are written with dots between thousands" do
-    assert Usage.number(0) == "0"
-    assert Usage.number(999) == "999"
-    assert Usage.number(3420) == "3.420"
-    assert Usage.number(1_234_567) == "1.234.567"
+  test "the cap notice is an English sentence, thousands separator included" do
+    Application.put_env(:agent_board, :elevenlabs_daily_char_cap, 20_000)
+    Activity.subscribe()
+    Usage.record_tts(1_234_567, :paid)
+
+    assert_received {:voice_activity, %{detail: detail}}
+    assert detail == "daily cap reached: 1,234,567 of 20,000 ElevenLabs characters today"
   end
 end

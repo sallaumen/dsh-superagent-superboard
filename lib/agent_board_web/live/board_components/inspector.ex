@@ -1316,13 +1316,13 @@ defmodule AgentBoardWeb.BoardComponents.Inspector do
 
   defp tokens(nil), do: "—"
   defp tokens(0), do: "—"
-  defp tokens(n) when n >= 1_000_000, do: "#{Float.round(n / 1_000_000, 1)}M"
-  defp tokens(n) when n >= 1000, do: "#{Float.round(n / 1000, 1)}k"
+  defp tokens(n) when n >= 1_000_000, do: AgentBoardWeb.Numbers.decimal(n / 1_000_000, 1) <> "M"
+  defp tokens(n) when n >= 1000, do: AgentBoardWeb.Numbers.decimal(n / 1000, 1) <> "k"
   defp tokens(n), do: to_string(n)
 
   defp duration(nil), do: "—"
   defp duration(0), do: "—"
-  defp duration(ms) when ms >= 1000, do: "#{Float.round(ms / 1000, 1)} s"
+  defp duration(ms) when ms >= 1000, do: AgentBoardWeb.Numbers.decimal(ms / 1000, 1) <> " s"
   defp duration(ms), do: "#{ms} ms"
 
   # The ledger is read only while this tab is open: a number before that

@@ -11,6 +11,7 @@ defmodule AgentBoardWeb.BoardComponents.Voice.ActivityFeed do
   use Gettext, backend: AgentBoardWeb.Gettext
 
   alias AgentBoard.ElevenLabs.Usage
+  alias AgentBoardWeb.Numbers
 
   attr :events, :list, required: true
   attr :tz_offset, :integer, default: 0
@@ -73,31 +74,21 @@ defmodule AgentBoardWeb.BoardComponents.Voice.ActivityFeed do
   """
   @spec usage(Usage.day(), non_neg_integer()) :: String.t()
   def usage(usage, cap) do
-    chars = number(usage.tts_characters)
+    chars = Numbers.grouped(usage.tts_characters)
 
     [
       if(cap > 0,
-        do: gettext("today: %{count} of %{cap} characters", count: chars, cap: number(cap)),
+        do:
+          gettext("today: %{count} of %{cap} characters", count: chars, cap: Numbers.grouped(cap)),
         else: gettext("today: %{count} characters", count: chars)
       ),
       usage.stt_seconds > 0 &&
-        gettext("%{minutes} min transcribed", minutes: minutes(usage.stt_seconds)),
+        gettext("%{minutes} min transcribed", minutes: Numbers.decimal(usage.stt_seconds / 60, 1)),
       usage.cache_hits > 0 && gettext("%{count} from cache", count: usage.cache_hits)
     ]
     |> Enum.filter(& &1)
     |> Enum.join(" · ")
   end
-
-  defp minutes(seconds),
-    do: :erlang.float_to_binary(seconds / 60, decimals: 1) |> decimal()
-
-  defp number(value) do
-    formatted = Usage.number(value)
-    if portuguese?(), do: formatted, else: String.replace(formatted, ".", ",")
-  end
-
-  defp decimal(value), do: if(portuguese?(), do: String.replace(value, ".", ","), else: value)
-  defp portuguese?, do: Gettext.get_locale(AgentBoardWeb.Gettext) == "pt_BR"
 
   # The board shows times in UTC like the header's sync line.
   defp clock(at, offset),
@@ -105,11 +96,7 @@ defmodule AgentBoardWeb.BoardComponents.Voice.ActivityFeed do
 
   defp ms(ms) when ms < 1000, do: "#{ms} ms"
 
-  defp ms(ms),
-    do:
-      :erlang.float_to_binary(ms / 1000, decimals: 1)
-      |> decimal()
-      |> Kernel.<>(" s")
+  defp ms(ms), do: Numbers.decimal(ms / 1000, 1) <> " s"
 
   defp stage(:turn), do: gettext("speech")
   defp stage(:transcribe), do: gettext("transcription")

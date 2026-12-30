@@ -277,13 +277,12 @@ defmodule AgentBoard.ElevenLabs.Usage do
     }
   end
 
-  @doc "An integer with dots between thousands, as the board writes numbers."
-  @spec number(integer()) :: String.t()
-  def number(n) when is_integer(n) do
+  # The notice is fixed English text: its separator never follows the viewer.
+  defp number(n) do
     n
     |> Integer.to_string()
     |> String.reverse()
-    |> String.replace(~r/(\d{3})(?=\d)/, "\\1.")
+    |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
     |> String.reverse()
   end
 

@@ -188,7 +188,7 @@ defmodule AgentBoardWeb.BoardComponents.SettingsMenu do
               title={gettext("Codex quota is close to its limit")}
             >
               <.glyph kind={:stale} />
-              <span>Codex {percent(@codex_quota.used_percent)}%</span>
+              <span>Codex {round(@codex_quota.used_percent)}%</span>
               <span class="ab-sr">{gettext("Codex quota is close to its limit")}</span>
             </span>
 
@@ -473,12 +473,6 @@ defmodule AgentBoardWeb.BoardComponents.SettingsMenu do
 
   defp codex_quota_high?(%{used_percent: percent}) when is_number(percent), do: percent >= 80
   defp codex_quota_high?(_quota), do: false
-
-  defp percent(value) when is_float(value) do
-    value |> :erlang.float_to_binary(decimals: 0) |> String.replace(".", ",")
-  end
-
-  defp percent(value), do: to_string(value)
 
   defp short_sha(nil), do: "—"
   defp short_sha(sha), do: sha
