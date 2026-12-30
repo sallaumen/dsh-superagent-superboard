@@ -50,7 +50,8 @@ defmodule AgentBoardWeb.InspectorTest do
 
     view |> element("#conversation button", "Chamadas de IA") |> render_click()
     assert has_element?(view, "#conversation", "claude-opus")
-    assert has_element?(view, "#conversation", "18.2k")
+    assert has_element?(view, "#conversation", "18,2k")
+    assert has_element?(view, "#inspector-panel-chamadas td", "6,4 s")
     assert has_element?(view, "#conversation", "—")
     assert has_element?(view, "#conversation", "≥ US$ 0,31")
     assert has_element?(view, "#conversation", "Chamadas feitas pelo board")
@@ -213,8 +214,8 @@ defmodule AgentBoardWeb.InspectorTest do
     # The estimate is in the header too, with its floor sign.
     assert html =~ "executor ≥ US$ 0,16"
     assert html =~ "1 worker + 1 subagente(s)"
-    assert html =~ "303.4k"
-    assert html =~ "80.0M"
+    assert html =~ "303,4k"
+    assert html =~ "80,0M"
     assert html =~ "≥ US$ 0,16"
     assert html =~ "o custo é um mínimo"
 
@@ -223,6 +224,12 @@ defmodule AgentBoardWeb.InspectorTest do
 
     assert render_inspector(task, "chamadas", %{usage | status: :unavailable}) =~ "falta o"
     assert render_inspector(task, "chamadas", %{usage | cost: nil}) =~ "custo desconhecido"
+
+    # A round total is still digits, never "1.0e3M", and English keeps its point.
+    Gettext.put_locale(AgentBoardWeb.Gettext, "en")
+    english = render_inspector(task, "chamadas", %{usage | cache_read: 1_000_000_000})
+    assert english =~ "303.4k"
+    assert english =~ "1000.0M"
   end
 
   defp render_inspector(task, tab, usage) do

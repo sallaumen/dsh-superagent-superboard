@@ -286,7 +286,7 @@ defmodule AgentBoardWeb.BoardComponents.Today do
   defp value("codex", spend) do
     case spend.quota do
       %{used_percent: percent} ->
-        gettext("%{percent}% of weekly quota", percent: percent(percent))
+        gettext("%{percent}% of weekly quota", percent: round(percent))
 
       nil ->
         gettext("unknown")
@@ -319,12 +319,12 @@ defmodule AgentBoardWeb.BoardComponents.Today do
     case spend.quota do
       %{used_percent: percent, resets_at: at} when is_binary(at) ->
         gettext("ChatGPT plan weekly quota: %{percent}% used; resets at %{time}.",
-          percent: percent(percent),
+          percent: round(percent),
           time: at
         )
 
       %{used_percent: percent} ->
-        gettext("ChatGPT plan weekly quota: %{percent}% used.", percent: percent(percent))
+        gettext("ChatGPT plan weekly quota: %{percent}% used.", percent: round(percent))
 
       nil ->
         gettext("No Codex weekly quota reading")
@@ -378,11 +378,6 @@ defmodule AgentBoardWeb.BoardComponents.Today do
 
   defp ago(nil, _now), do: gettext("now")
   defp ago(at, now), do: Time.ago(Time.age_seconds(at, now))
-
-  defp percent(value) when is_float(value),
-    do: value |> :erlang.float_to_binary(decimals: 0) |> String.replace(".", ",")
-
-  defp percent(value), do: Integer.to_string(value)
 
   defp money(micros), do: AgentBoardWeb.Numbers.usd(micros)
 end

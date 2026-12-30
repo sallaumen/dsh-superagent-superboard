@@ -1,5 +1,5 @@
 import {voiceInputActive, voiceState} from "../voice_state"
-import {isPortuguese, localize} from "../i18n"
+import {decimal, isPortuguese, localize} from "../i18n"
 
 // The server chooses the speech URL. Playback state follows the audio element,
 // never the request or the presence of an ElevenLabs key alone.
@@ -18,7 +18,7 @@ const latencyDetail = () => {
   if (!endedAt) return localize("Tocando o áudio da ElevenLabs.")
   const seconds = (performance.now() - endedAt) / 1000
   return seconds < 60
-    ? (isPortuguese() ? `Respondi em ${seconds.toFixed(1).replace(".", ",")} s.` : `Responded in ${seconds.toFixed(1)} s.`)
+    ? (isPortuguese() ? `Respondi em ${decimal(seconds, 1)} s.` : `Responded in ${decimal(seconds, 1)} s.`)
     : localize("Tocando o áudio da ElevenLabs.")
 }
 
@@ -35,7 +35,7 @@ export const VoicePlayer = {
         if (readout) readout.textContent = `${value}%`
       } else if (name === "speed") {
         const readout = this.el.querySelector(`output[for="${id}"]`)
-        if (readout) readout.textContent = `${Number(value).toFixed(2).replace(".", ",")}×`
+        if (readout) readout.textContent = `${decimal(Number(value), 2)}×`
       }
     }
     this.el.addEventListener("input", this.onInput)
